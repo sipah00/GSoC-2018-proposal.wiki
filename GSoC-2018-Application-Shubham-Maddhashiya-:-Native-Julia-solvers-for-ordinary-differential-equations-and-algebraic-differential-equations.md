@@ -1,0 +1,257 @@
+# About me  
+## Username and Contact Information  
+**Name** :            Shubham Maddhashiya
+
+**University** :      [Indian Institute of Technology (IIT), Kharagpur](http://iitkgp.ac.in)
+
+**Email** :           shubhamsipah@iitkgp.ac.in  
+
+**Gitter Handle** :   sipah00 
+
+**Github Username** : [sipah00](https://github.com/sipah00)  
+
+**Time Zone** : IST (UTC +5:30)
+
+## Personal Background  
+Hello, I am Shubham Maddhashiya, a second year undergraduate student at IIT Kharagpur, India. I am pursuing a degree in Ocean Engineering. I work on Ubuntu 16.04 LTS. I am proficient in C, C++, Python. I am moderately proficient in Julia.  
+## Relevant Courses  
+* Numerical Solution of Ordinary and Partial Differential Equation  
+* Linear Algebra  
+
+## Contribution to OrdinaryDiffEq.jl
+I started contributing to OrdinaryDiffEq.jl in early February. I implemented Native Adams Bashforth and Adams Moulton methods and I learned a lot about code base of OrdinaryDiffEq.jl.
+* (**Merged**) `Native Adams-Bashforth (3 steps)-Moulton (2 steps) method` [#256](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/265)
+*  (**Merged**) `added adams_bashforth (4 steps) and adams_moulton (3 steps) methods` [#269](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/269)
+*  (**Merged**) `added Adams-Bashforth (5 Steps) and Adams-Moulton (4 Steps) Methods`[#272](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/272)
+
+## Experience with Julia  
+I have been using Julia for last two months. I like Julia because of its performance and multiple dispatch feature. Julia produces similar speed to C, while having a code similar to Python or Matlab. 
+
+# The Project
+## The Problem and Motivations  
+* An efficient integrator must be able to change the step size and order, in order to control the errors of the method and to ensure stability properties.
+* If the ODE (or system of ODEs) has a stiff part and an imaginary part, Using a purely implicit method may be acceptable in this scenario, or depending on the problem, may dissipate the imaginary part to an unwanted extent.Further, one could envision a situation where the imaginary part is nonlinear and the stiff part linear in this scenario, using an implicit method is the worst of both worlds, we end up solving a nonlinear problem, and it isn’t one we want to solve (possibly due to dissipation). On the other hand, explicit methods are often unacceptable for stiff problems due to the limited size of their stability regions.
+
+The aim of this project is to add variable step size, variable order variable step size multistep methods, Implicit-Explicit (IMEX) multistep and IMEX Runge-Kutta Methods. 
+
+# The Plan  
+I propose to implement following methods :
+1. Variable Step Size Multistep Methods
+2. Variable Order Variable Step Size Multistep Methods  
+3. IMEX Multistep Methods  
+4. IMEX Runge-Kutta Methods 
+
+## 1. Variable Step Size Multistep Methods  
+An efficient integrator must be able to change the step size. However, changing the step size with multistep methods is difficult since the formulas require the numerical approximations at equidistant points. There are in principle two possibilities for overcoming this difficulty:
+1. Use polynomial interpolation to reproduce the starting values at the new (equidistant) grid.  
+2. Construct methods which are adjusted to variable grid points.  
+##### Variable Step Size Adams Methods  
+The explicit Adams method is :
+![5 4](https://user-images.githubusercontent.com/23627932/37771542-e8604be2-2dfd-11e8-8329-4e005c14ddff.png)
+And the extension of this method to variable step size is :
+![5 55](https://user-images.githubusercontent.com/23627932/37771575-116e7c66-2dfe-11e8-9a02-197ba75feeba.png)
+And the variable step size implicit Adams methods :
+![5 7](https://user-images.githubusercontent.com/23627932/37771603-2a99c8e4-2dfe-11e8-8ce0-6a26829d7ba4.png)
+here ![pn 1](https://user-images.githubusercontent.com/23627932/37771724-773d81d6-2dfe-11e8-9ec8-2fd15174f348.png) can be obtained by the explicit Adams method.
+Now in order to implement these methods, first we have to get values of `g_{j,n}`, `ϕ_{j,n}` and `ϕstar_{j,n}`, using Recurrence Relations for `g_{j,n}`, `ϕ_{j,n}` and `ϕstar_{j,n}` required coefficients can be calculated.  
+### Recurrence Relations  
+Relation between `ϕ` and `ϕstar`
+![recurrel](https://user-images.githubusercontent.com/23627932/37772149-c8d6dfc8-2dff-11e8-8ccd-74aab37f6f63.png)
+And for `β_{j,n}`
+![beta](https://user-images.githubusercontent.com/23627932/37811814-327f07c0-2e82-11e8-8220-651527af891b.png)
+And for `g_{j,n}`
+![gjc](https://user-images.githubusercontent.com/23627932/37811817-34fdbab4-2e82-11e8-9e21-d92e23cce3f0.png)
+where `c_{j,q}` can be calculated by this relation : 
+![c](https://user-images.githubusercontent.com/23627932/37811819-3633581c-2e82-11e8-8fef-588537f61f93.png)
+Following functions calculate coefficients using these relations :
+```julia
+# function for calculating g
+function g_coefs!(g, c, dt, t, t_np1, n, k)
+    for i = 1:k
+      for q = 1:((k)-(i-1))
+        if i == 1
+          c[i,q] = 1/q
+        elseif i==2
+          c[i,q] = 1/q/(q+1)
+        else
+          c[i,q] = c[i-1,q] - c[i-1,q+1] * dt/(t_np1-t[n-(i-1)+1])
+        end
+      end
+      g[i]=c[i,1]
+    end
+    return nothing
+end
+
+# function for calculating ϕ and ϕstar
+function ϕ_and_ϕstar_coefs!(ϕstar_n, ϕ_n, ϕstar_nm1, β, dy_n, t, t_np1, n, k)
+    for i in k
+      if i== 1
+        β[i] = 1
+        ϕ_n[i] = dy_n
+        ϕstar_n[i] = dy_n
+      else
+        β[i] = β[i-1] * (t_np1 - t[n-(i-1)+1]) / (t[n] - t[n-(i-1)])
+        ϕ_n[i] =  ϕ_n[i-1] - ϕstar_nm1[i-1]
+        ϕstar_n[i] = β[i] * ϕ_n[i]
+      end
+    end
+    return nothing
+end
+
+# function for calculating ϕ_{n+1,j}
+function ϕ_coefs!(ϕ_np1, ϕstar_n, dy_np1, k)
+    for i  in k
+      if i == 1
+          ϕ_np1[i] = dy_np1
+      else
+        ϕ_np1[i] = ϕ_np1[i-1] - ϕstar_n[i-1]
+      end
+    end
+    return nothing
+end
+```
+
+## 2. Variable Order Variable Step Size Multistep Methods  
+#### Determining Optimal Step Size 
+Staring multistep methods with order one and very small step sizes and therefore self-starting. Suppose after successful numerical integration until `x_n` if further step with step size `h_n` and order `k + 1` is taken, which yields the approximation `y_n+1` to `y(x_n+1)`.  For this step to be successful it must satisfy following equation  
+![eq7 4](https://user-images.githubusercontent.com/23627932/37773683-3dec977c-2e04-11e8-8804-0e8547db78ac.png)
+where `LE_k+1` can be computed as
+![7 3](https://user-images.githubusercontent.com/23627932/37774029-215b8cac-2e05-11e8-962d-0f79aeb97b45.png)
+After the successful step, next optimal step size would be  
+![7 5](https://user-images.githubusercontent.com/23627932/37774093-485fc264-2e05-11e8-8ebc-334a6c975ff5.png)
+One possible implementation with some modification :
+```julia
+# Here k is the order of the method and h is step size
+function chooseNextStep(le_k, k, h)
+  if le_k < 2^(-k-2)
+    return 2 * h
+  elseif le_k < 1/2
+    return h
+  else
+    return h * max(1/2, min(9/10, (1/2*le_k)^(k+1)))
+  end
+end
+```
+#### Determining Optimal Order  
+After determining optimal step size, for determining the optimal order, there are essentially two strategies for selecting the new order. One can choose the order `k + 1` either such that the local error estimate is minimal, or such that the new optimal step size is maximal.  
+After performing a step with order `k + 1`, order is reduced by one if the following condition satisfy  
+![7 7](https://user-images.githubusercontent.com/23627932/37774162-86bf534e-2e05-11e8-99e7-24cdd0363a48.png)
+And increase in the order if the following condition satisfy  
+![7 000](https://user-images.githubusercontent.com/23627932/37774246-b7bd60e4-2e05-11e8-9319-95fc390c615e.png)
+Here we can calculate `LE_{k+2, n+1}` by following equation : 
+![lek 2](https://user-images.githubusercontent.com/23627932/37774388-0e9758e8-2e06-11e8-8901-1babf7007ef4.png)
+## 3. IMEX Multistep Methods
+If the ODE (or system of ODEs) has a stiff part and non-stiff part 
+![imex1](https://user-images.githubusercontent.com/23627932/37777477-a6793288-2e0d-11e8-9b05-9a20678eea41.png)
+then purely implicit method may be acceptable in this scenario as explicit methods are unacceptable for stiff problems due to the limited size of their stability regions but one could envision a situation where the imaginary part is nonlinear and the stiff part linear in this scenario, using an implicit method is the worst of both worlds we end up solving a nonlinear problem, and it isn’t one we want to solve.
+This type of problem can be solved using a class of methods called Implicit-Explicit methods or IMEX methods in which we pick an implicit method for stiff part and an explicit method for non-stiff part.
+*In IMEX Multistep methods we typically pick an AM (Adams Moulton) method for the stiff part and an AB (Adams Bashforth) method for non-stiff part.*
+**Crank-Nicolson Admas Bashforth (CNAB)**
+This is a second order method also known as **ABCN**
+The formula for this method is as follow :
+![imex2](https://user-images.githubusercontent.com/23627932/37778919-20e38fde-2e11-11e8-9fb3-de261c1c1538.png)
+**Crank-Nicolson Leapfrog (CNLF)**
+This is a second-order method.
+The formula for this method is as follow :
+![imex3](https://user-images.githubusercontent.com/23627932/37779736-20b3a024-2e13-11e8-8f39-bb6e6ecf7cb2.png)
+
+**Note** : For the higher-order version, I will use AB-AM predictor-corrector for `f` (non-stiff) due to shrinking stability regions of the higher-order AB methods and AM for `g` (stiff).
+## 4. IMEX Runge-Kutta Methods  
+Here also, same philosophy: pick an explicit scheme for `f` and an implicit one for `g`.  
+I will implement IMEX Runge-Kutta schemes described in this paper [3].  In this paper, schemes are divided into two classes.  
+1. Those whose last internal stage is identified with the solution at the next time instance (i.e., at the end of the time step).
+2. Those where an additional quadrature is used at the end of the step.  
+
+**Note** : The first class is particularly good for highly-stiff problems and the scheme is identified as (3,4,3) (3 internal stages for the implicit formula, 4 stages for the explicit and a combined accuracy of order 3).  
+
+In all scheme, For `g` (stiff) an implicit s-stage DIRK scheme will be used and for `f` (non-stiff) `σ = (s+1)-stage` explicit scheme will be used.  
+
+General formula for these IMEX Runge-Kutta Methods is :  
+![generalfo](https://user-images.githubusercontent.com/23627932/37767115-fac3485c-2dee-11e8-8f2a-b397d8b9652b.png)
+**Instances of this IMEX RK family of schemes to be implemented are** :
+##### 1. Forward-backward Euler (1, 1, 1)  
+The pair of backward and forward Euler schemes  
+![2 1](https://user-images.githubusercontent.com/23627932/37767772-4252f666-2df1-11e8-88a3-13c893809565.png)
+This yields the linear one step IMEX  
+![eq1](https://user-images.githubusercontent.com/23627932/37767822-6fbf1e0e-2df1-11e8-814c-6732639dadd3.png)
+##### 2. Forward-backward Euler (1, 2, 1)  
+![2 2](https://user-images.githubusercontent.com/23627932/37767906-b8b6526c-2df1-11e8-899d-7dd4dbe113e5.png) 
+This yields 
+![eee](https://user-images.githubusercontent.com/23627932/37767974-f066708e-2df1-11e8-89fb-127e9331ea76.png)
+
+##### 3. Implicit-explicit midpoint (1, 2, 2)
+The Euler pairs are first-order accurate and the (1,1,1) scheme has well-known disadvantages when `g = 0`. The following pair of implicit-explicit schemes:
+![2 3](https://user-images.githubusercontent.com/23627932/37768026-2a1f4fee-2df2-11e8-9487-92cfc7cfe47d.png)
+correspond to applying explicit midpoint for `f` and implicit midpoint for `g`. It is second-order accurate
+because the two schemes from which it is composed are each second-order accurate.
+
+##### 4. A third-order combination (2, 3, 3)  
+Two stage, third order DIRK scheme
+![2 4 1](https://user-images.githubusercontent.com/23627932/37767106-f8b65284-2dee-11e8-86b1-f96e7d5b1d08.png)
+with ![sqrt](https://user-images.githubusercontent.com/23627932/37768183-b5ab51a2-2df2-11e8-97ca-64b4611443d6.png)
+
+The corresponding third-order explicit Runge-Kutta scheme (ERK) is  
+![2 4 2](https://user-images.githubusercontent.com/23627932/37767107-f90e03d0-2dee-11e8-9d15-f1e8cee0e1e7.png)
+with ![sqrt](https://user-images.githubusercontent.com/23627932/37768183-b5ab51a2-2df2-11e8-97ca-64b4611443d6.png)
+The resulting IMEX combination is third-order accurate.  
+
+##### 5. L-stable, two-stage, second-order DIRK (2, 3, 2)  
+A two-stage, second-order DIRK scheme is  
+![2 5 1](https://user-images.githubusercontent.com/23627932/37767083-eaf51f36-2dee-11e8-96a4-e4320af48e7d.png) 
+with ![gamma5](https://user-images.githubusercontent.com/23627932/37768382-6b084898-2df3-11e8-9214-52f4a8d22fb1.png)   
+The corresponding three-stage second-order ERK is  
+![2 5 2](https://user-images.githubusercontent.com/23627932/37768460-b7208bf0-2df3-11e8-82cd-46f057ed54c4.png)
+with ![2 5eq](https://user-images.githubusercontent.com/23627932/37768499-e7665f56-2df3-11e8-868c-3df5ea252635.png)   
+The resulting IMEX combination is second-order accurate.  
+
+##### 6. L-stable, two-stage, second-order DIRK (2, 2, 2) 
+Second order scheme is 
+![2 66](https://user-images.githubusercontent.com/23627932/37768769-c8405572-2df4-11e8-8bf3-e0de7684175c.png)
+with ![gamma5](https://user-images.githubusercontent.com/23627932/37768382-6b084898-2df3-11e8-9214-52f4a8d22fb1.png) and ![gama and del](https://user-images.githubusercontent.com/23627932/37768702-93f50d76-2df4-11e8-82ed-602f0f31d789.png)
+
+##### 7.  L-stable, three-stage, third-order DIRK (3, 4, 3) 
+ A three-stage, third-order DIRK scheme is 
+![2 7 1](https://user-images.githubusercontent.com/23627932/37767100-f77fe3f8-2dee-11e8-9959-6f1d5579ca9c.png)
+The corresponding four-stage, third-order ERK scheme is
+![2 7 2](https://user-images.githubusercontent.com/23627932/37767097-f68de116-2dee-11e8-82f5-9dac118b8710.png)
+The resulting IMEX combination is third-order accurate.  
+##### 8. A four-stage, third-order combination (4, 4, 3)  
+In this method schemes are 
+![2 8](https://user-images.githubusercontent.com/23627932/37766357-b9331eaa-2dec-11e8-954f-179e8c6d678f.png)
+The resulting IMEX combination is third-order accurate.  
+
+# Timeline (tentative)
+#### Community Bonding period (23rd April - 14th May)
+The primary focus in this period will be to have extensive discussions with my mentor on the implementation of Variable step size and variable order variable step size methods and modification in conditions of changing order and step size as it can be modified to achieve better result and implementation of IMEX methods.
+
+#### Week 1 and 2
+##### Goal :
+* Implement Variable step size multistep methods.
+* Add test cases and documentation
+
+#### Week 3 and 4
+##### Goal : 
+* Implement variable order and varibale step size multistep methods
+* Add test cases and documentation
+
+#### Week 5, 6 and 7
+##### Goal : 
+* Implement IMEX multistep methods
+* Add test cases and documentation
+
+#### Week 8, 9 and 10
+##### Goal : 
+* Implement IMEX Runge-Kutta Methods
+* Add test cases and documentation
+
+#### Week 11 and 12
+#### Goal : 
+* The last two weeks would be a buffer period. In case some part of the project gets delayed, this period would be used for completing the project.
+
+## Any Plan/Commitment (During GSoC)
+I have no major plans for summer and I will contribute full time for 40 - 50 hours a week. My college restarts in mid-July but I will still be able to contribute full time since there will be no exams or tests.
+
+# References
+[1] E. Hairer, S.R Nørsett and G. Wanner, Solving Ordinary Differential Equations I: Nonstiff Problems (Springer, New York, 1993). 
+[2] [Implicit-Explicit Methods for ODEs](math.utah.edu/~vshankar/5620/IMEX.pdf)  
+[3] [Implicit-explicit Runge-Kutta methods for time-dependent partial differential equations(http://chaosbook.org/library/AscherANM97.pdf) 
