@@ -21,7 +21,7 @@ Hello, I am Shubham Maddhashiya, a second year undergraduate student at IIT Khar
 ## Contribution to OrdinaryDiffEq.jl
 I started contributing to OrdinaryDiffEq.jl in early February. I implemented Native Adams Bashforth and Adams Moulton methods and I learned a lot about code base of OrdinaryDiffEq.jl.
 * (**Merged**) `Native Adams-Bashforth (3 steps)-Moulton (2 steps) method` [#256](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/265)
-*  (**Merged**) `added adams_bashforth (4 steps) and adams_moulton (3 steps) methods` [#269](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/269)
+*  (**Merged**) `added adams_bashforth (4 steps) and adams_moulton (3 steps) methods`[#269](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/269)
 *  (**Merged**) `added Adams-Bashforth (5 Steps) and Adams-Moulton (4 Steps) Methods`[#272](https://github.com/JuliaDiffEq/OrdinaryDiffEq.jl/pull/272)
 
 ## Experience with Julia  
