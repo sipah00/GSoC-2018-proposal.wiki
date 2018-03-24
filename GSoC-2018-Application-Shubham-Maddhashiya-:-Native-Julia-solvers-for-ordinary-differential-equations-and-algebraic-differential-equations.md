@@ -145,20 +145,41 @@ If the ODE (or system of ODEs) has a stiff part and non-stiff part
 ![imex1](https://user-images.githubusercontent.com/23627932/37777477-a6793288-2e0d-11e8-9b05-9a20678eea41.png)  
 then purely implicit method may be acceptable in this scenario as explicit methods are unacceptable for stiff problems due to the limited size of their stability regions but one could envision a situation where the imaginary part is nonlinear and the stiff part linear in this scenario, using an implicit method is the worst of both worlds we end up solving a nonlinear problem, and it isn’t one we want to solve.  
 This type of problem can be solved using a class of methods called Implicit-Explicit methods or IMEX methods in which we pick an implicit method for stiff part and an explicit method for non-stiff part.  
+To solve non-stiff and stiff part separately, We can define problem as `SplitODEProblem`, in which one part `f1` will be stiff and `f2` will be non-stiff.  
+
+```julia
+# f1 -> g (stiff part)
+# f2 -> f (non-stiff part)
+prob = SplitODEProblem(f1,f2,u0,tspan)
+```  
+Now, In `perform_step!()` we can get `f1` by `f1 = integrator.f.f1` and similarly `f2` by `f2 = integrator.f.f2`.  
+```julia
+if typeof(integrator.f) <: SplitFunction
+    f1 = integrator.f.f1
+    f2 = integrator.f.f2
+else
+    error("type of prob should be SplitODEProblem")
+end
+```
+And do implicit solving for `f1` and explicit solving for `f2`.  
+Now, for solving implicit equation system, we can use Simplified Newton Iterations method (Quasi-Newton method) [2].  
+![newton](https://user-images.githubusercontent.com/23627932/37864166-e2c15fd4-2f90-11e8-9c06-8d3726b7a382.png)  
+And it is already implemented in `KenCarp and other implicit methods` so I can copy this part with some modification (if require).  
+
 *In IMEX Multistep methods we typically pick an AM (Adams Moulton) method for the stiff part and an AB (Adams Bashforth) method for non-stiff part.*  
 **Crank-Nicolson Admas Bashforth (CNAB)**  
 This is a second order method also known as **ABCN**  
 The formula for this method is as follow :  
-![imex2](https://user-images.githubusercontent.com/23627932/37778919-20e38fde-2e11-11e8-9fb3-de261c1c1538.png)    
+![imex2](https://user-images.githubusercontent.com/23627932/37778919-20e38fde-2e11-11e8-9fb3-de261c1c1538.png)   
+This method can be easily implemented as the solution to the implicit part already implemented as `Trapezoid method` only thing to do is remove the adaptivity.  
 **Crank-Nicolson Leapfrog (CNLF)**  
 This is a second-order method.  
 The formula for this method is as follow :  
 ![imex3](https://user-images.githubusercontent.com/23627932/37779736-20b3a024-2e13-11e8-8f39-bb6e6ecf7cb2.png)  
-
-**Note** : For the higher-order version, I will use AB-AM predictor-corrector for `f` (non-stiff) due to shrinking stability regions of the higher-order AB methods and AM for `g` (stiff).  
+In this method, Implicit part is same as above only explicit part is different. So doing required change in explicit part we can get CNLF from ABCN.  
 ## 4. IMEX Runge-Kutta Methods  
 Here also, same philosophy: pick an explicit scheme for `f` and an implicit one for `g`.  
-I will implement IMEX Runge-Kutta schemes described in this paper [3].  In this paper, schemes are divided into two classes.  
+I will implement IMEX Runge-Kutta schemes described in this paper [4].  In this paper, schemes are divided into two classes.  
 1. Those whose last internal stage is identified with the solution at the next time instance (i.e., at the end of the time step).
 2. Those where an additional quadrature is used at the end of the step.  
 
@@ -253,5 +274,6 @@ I have no major plans for summer and I will contribute full time for 40 - 50 hou
 
 # References
 [1] E. Hairer, S.R Nørsett and G. Wanner, Solving Ordinary Differential Equations I: Nonstiff Problems (Springer, New York, 1993).  
-[2] [Implicit-Explicit Methods for ODEs](math.utah.edu/~vshankar/5620/IMEX.pdf)  
-[3] [Implicit-explicit Runge-Kutta methods for time-dependent partial differential equations](http://chaosbook.org/library/AscherANM97.pdf)  
+[2] E. Hairer and G. Wanner, Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems (Springer, New York, 1991).  
+[3] [Implicit-Explicit Methods for ODEs](math.utah.edu/~vshankar/5620/IMEX.pdf)  
+[4] [Implicit-explicit Runge-Kutta methods for time-dependent partial differential equations](http://chaosbook.org/library/AscherANM97.pdf)  
