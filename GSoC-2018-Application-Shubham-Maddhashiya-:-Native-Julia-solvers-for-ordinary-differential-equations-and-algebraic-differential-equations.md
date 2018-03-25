@@ -324,7 +324,7 @@ Variable Order Variable Step Size Multistep Methods, IMEX Multistep Methods and 
 There are many fields where these methods can be useful for example -> fluid mechanics, fluid dynamics, bio.
 
 `3. What are the potential hurdles you might encounter, and how can you resolve them?`  
-In order to implement variable time step variable order BDF and SBDF methods, I will have to understand CVODE/LSODE because these methods are basic of CVODE/LSODE.
+In order to implement variable time step variable order BDF and SBDF methods, I will have to understand CVODE/LSODE because methods used in CVODE are variable-order, variable-step multistep methods.For nonstiff problems, CVODE includes the Adams-Moulton formulas, with variable order. For stiff problems, CVODE includes the Backward Differentiation Formulas (BDFs) variable order.  
 
 `4. How will you prioritize different aspects of the project like features, API usability, documentation, and robustness?`  
 Please refer to the "Timeline" section where I have described in details about my plans to tackle different aspects of the project.  
