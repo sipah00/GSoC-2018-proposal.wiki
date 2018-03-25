@@ -244,12 +244,12 @@ Here k is step size.
 #### 4. Third Order SBDF method
 In this method, implicit part is third order BDF.
 The formula for this method is as follow :   
-![3_sbdf](https://user-images.githubusercontent.com/23627932/37873367-304ea4a2-3039-11e8-87ef-0391720fbe5c.png)  
+![3](https://user-images.githubusercontent.com/23627932/37879351-40a63a8e-3095-11e8-985f-d4792fafb488.png)  
 
 #### 5. Fourth Order SBDF method  
 This is 4th order 4-step method.
-The formula for this method is as follow : 
-![4__sbdf](https://user-images.githubusercontent.com/23627932/37873433-85e8e0c0-303a-11e8-8d30-1b66b9e18b85.png)
+The formula for this method is as follow :  
+![4](https://user-images.githubusercontent.com/23627932/37879350-40742346-3095-11e8-9e75-eb0c6835cab8.png)  
 
 ## 4. IMEX Runge-Kutta Methods  
 Here also, same philosophy: pick an explicit scheme for `f` and an implicit one for `g`.  
