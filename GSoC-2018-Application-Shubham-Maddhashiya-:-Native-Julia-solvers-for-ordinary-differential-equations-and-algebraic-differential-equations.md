@@ -321,7 +321,7 @@ The resulting IMEX combination is third-order accurate.
 By the end of the program, I want to have implementation of Variable Step Size Multistep Methods,
 Variable Order Variable Step Size Multistep Methods, IMEX Multistep Methods and IMEX Runge-Kutta Methods (mentioned in the plan).  
 `2. Who’s interested in the work, and how will it benefit them?`  
-There are many fields where these methods can be useful for example -> fluid mechanics, fluid dynamics, bio.
+There are many fields where these methods can be useful for example fluid mechanics, fluid dynamics, bio.
 
 `3. What are the potential hurdles you might encounter, and how can you resolve them?`  
 In order to implement variable time step variable order BDF and SBDF methods, I will have to understand CVODE/LSODE because methods used in CVODE are variable-order, variable-step multistep methods.For nonstiff problems, CVODE includes the Adams-Moulton formulas, with variable order. For stiff problems, CVODE includes the Backward Differentiation Formulas (BDFs) variable order.  
