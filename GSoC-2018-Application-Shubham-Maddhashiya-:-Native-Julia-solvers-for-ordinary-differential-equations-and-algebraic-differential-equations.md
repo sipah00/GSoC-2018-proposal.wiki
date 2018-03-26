@@ -343,7 +343,7 @@ In order to implement variable time step variable order BDF and SBDF methods, I 
 Please refer to the "Timeline" section where I have described in details about my plans to tackle different aspects of the project.  
 
 `5. Does your project have any milestones that you can target throughout the period?`  
-Yes, I would have implemented variable order and varibale time step size multistep methods and IMEX methods.
+Yes, I would have implemented variable order and variable time step size multistep methods and IMEX methods.
 
 `6. Are there any stretch goals you can make if the main project goes smoothly?`  
 Yes, I would try to implement variable time step variable order BDF and SBDF methods.  
@@ -362,7 +362,7 @@ The primary focus in this period will be to have extensive discussions with my m
 
 #### Week 3 and 4
 ##### Goal : 
-* Implement variable order and varibale step size multistep methods
+* Implement variable order and variable step size multistep methods
 * Add test cases and documentation
 
 #### Week 5 and 6
