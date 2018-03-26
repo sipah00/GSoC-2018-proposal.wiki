@@ -194,7 +194,7 @@ else
 end
 ``` 
 Now for solving implicit equation for `z₂` : 
-1. Intial guess for z₂ `z₂ = z₁`
+1. Initial guess for z₂ `z₂ = z₁`
 2. One step of simplified newton method and then checking condition for `do_newton`.
 ```julia
 η = max(cache.ηold,eps(eltype(integrator.opts.reltol)))^(0.8)
