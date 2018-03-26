@@ -236,17 +236,30 @@ This is a second-order method.
 The formula for this method is as follow :  
 ![imex3](https://user-images.githubusercontent.com/23627932/37779736-20b3a024-2e13-11e8-8f39-bb6e6ecf7cb2.png)  
 In this method, Implicit part is same as above only explicit part is different. So doing required change in explicit part we can get CNLF from ABCN.  
-#### 3. Second Order SBDF method
+#### 3. Adaptive Step Size Second Order BDF method  
+The Advancing formula of the adaptive step size BDF2 is as follow [7]:   
+![bdf2](https://user-images.githubusercontent.com/23627932/37910043-287bfe54-312a-11e8-83f8-574112cf302c.png)  
+being `w_{n+1} = h_{n+2}/h_{n+1}`, `h_{n+2} = t_{n+2}-t_{n+1}` and `h_{n+1} = t_{n+1}-t_{n}`.  
+And the expression of the local truncation error of the adaptive step
+size BDF2 is :  
+![lte2](https://user-images.githubusercontent.com/23627932/37910045-28d38c46-312a-11e8-89a4-a991aaf31b11.png)  
+being `h_{n} = t_{n}-t_{n-1}`.  
+Determining new step size :  
+The new step size is determined on basis of the local error
+estimation.  
+New step size can be calculated by the method mentioned in variable order variable step size multistep method.  
+
+#### 4. Second Order SBDF method
 The formula for this method is as follow :  
 ![2__sbdf](https://user-images.githubusercontent.com/23627932/37873375-668a18a8-3039-11e8-8c79-b6ae3b6b58e4.png)  
 Here k is step size.  
 
-#### 4. Third Order SBDF method
+#### 5. Third Order SBDF method
 In this method, implicit part is third order BDF.
 The formula for this method is as follow :   
 ![3](https://user-images.githubusercontent.com/23627932/37879351-40a63a8e-3095-11e8-985f-d4792fafb488.png)  
 
-#### 5. Fourth Order SBDF method  
+#### 6. Fourth Order SBDF method  
 This is 4th order 4-step method.
 The formula for this method is as follow :  
 ![4](https://user-images.githubusercontent.com/23627932/37879350-40742346-3095-11e8-9e75-eb0c6835cab8.png)  
@@ -324,7 +337,7 @@ Variable Order Variable Step Size Multistep Methods, IMEX Multistep Methods and 
 There are many fields where these methods can be useful for example fluid mechanics, fluid dynamics, bio.
 
 `3. What are the potential hurdles you might encounter, and how can you resolve them?`  
-In order to implement variable time step variable order BDF and SBDF methods, I will have to understand CVODE/LSODE because methods used in CVODE are variable-order, variable-step multistep methods.For nonstiff problems, CVODE includes the Adams-Moulton formulas, with variable order. For stiff problems, CVODE includes the Backward Differentiation Formulas (BDFs) variable order.  
+In order to implement variable time step variable order BDF and SBDF methods, I will have to understand CVODE/LSODE because methods used in CVODE are variable-order, variable-step multistep methods.For nonstiff problems, CVODE includes the Adams-Moulton formulas, with variable order. For stiff problems, CVODE includes the Backward Differentiation Formulas (BDFs) variable order. I will also have to understand methods described in [8].
 
 `4. How will you prioritize different aspects of the project like features, API usability, documentation, and robustness?`  
 Please refer to the "Timeline" section where I have described in details about my plans to tackle different aspects of the project.  
@@ -354,12 +367,12 @@ The primary focus in this period will be to have extensive discussions with my m
 
 #### Week 5 and 6
 ##### Goal : 
-* Implement ABCN, CNLF and second order SBDF (IMEX multistep methods)  
+* Implement ABCN, CNLF and Adaptive Step Size Second Order BDF method  
 * Add test cases and documentation  
 
 #### Week 7 and 8
 ##### Goal : 
-* Implement third and fourth order SBDF (IMEX multistep methods)
+* Implement second, third and fourth order SBDF (IMEX multistep methods)  
 * Add test cases and documentation
 
 #### Week 9 and 10
@@ -381,4 +394,9 @@ I have no major plans for summer and I will contribute full time for 40 or more 
 [3] [Implicit-Explicit Methods for ODEs](math.utah.edu/~vshankar/5620/IMEX.pdf)  
 [4] [Implicit-explicit Runge-Kutta methods for time-dependent partial differential equations](http://chaosbook.org/library/AscherANM97.pdf)  
 [5] [IMPLICIT-EXPLICIT METHODS FOR TIME-DEPENDENT PDE'S](https://www.cs.ubc.ca/cgi-bin/tr/1993/TR-93-15.pdf)  
-[6] https://github.com/JuliaDiffEq/ODE.jl/pull/106
+[6] https://github.com/JuliaDiffEq/ODE.jl/pull/106  
+[7] [Implementation of an Adaptive BDF2 Formula and
+Comparison with the MATLAB Ode15s](https://www.sciencedirect.com/science/article/pii/S1877050914002683)  
+[8] [VARIABLE STEP-SIZE IMPLICIT-EXPLICIT LINEAR MULTISTEP
+METHODS FOR TIME-DEPENDENT PARTIAL DIFFERENTIAL
+EQUATIONS](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.204.5870&rep=rep1&type=pdf)
